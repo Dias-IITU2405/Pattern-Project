@@ -1,0 +1,42 @@
+classDiagram
+    class SortStrategy {
+        <<abstract>>
+        +orderBy() string
+    }
+    class NewestFirst {
+        +orderBy() string
+    }
+    class PriceAscending {
+        +orderBy() string
+    }
+    class PriceDescending {
+        +orderBy() string
+    }
+    class YearNewestFirst {
+        +orderBy() string
+    }
+    class LowestMileageFirst {
+        +orderBy() string
+    }
+    class CarQueryBuilder {
+        <<Context>>
+        -SortStrategy sort
+        +sortBy(strategy) CarQueryBuilder
+        +build() BuiltQuery
+    }
+    class StrategyRegistry {
+        +getSortStrategy(key) SortStrategy
+    }
+    class CarService {
+        +list(query, viewer) Page
+    }
+    SortStrategy <|-- NewestFirst
+    SortStrategy <|-- PriceAscending
+    SortStrategy <|-- PriceDescending
+    SortStrategy <|-- YearNewestFirst
+    SortStrategy <|-- LowestMileageFirst
+    CarQueryBuilder o--> SortStrategy : вызывает orderBy()
+    CarService ..> StrategyRegistry : ключ sort из запроса
+    StrategyRegistry ..> SortStrategy : возвращает
+    CarService ..> CarQueryBuilder : sortBy(стратегия)
+    note for SortStrategy "Паттерн Strategy (поведенческий).<br/>Семейство взаимозаменяемых алгоритмов сортировки.<br/>Запрос ?sort=price_asc выбирает стратегию в рантайме;<br/>контекст вызывает orderBy() и не знает, какая она.<br/>Заодно — белый список для ORDER BY."

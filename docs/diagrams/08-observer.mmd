@@ -1,0 +1,36 @@
+classDiagram
+    class ChatEvents {
+        <<Subject>>
+        -Set observers
+        +attach(observer)
+        +detach(observer)
+        +notify(event)
+    }
+    class Observer {
+        <<interface>>
+        +update(event)
+    }
+    class ConsoleLogObserver {
+        <<ConcreteObserver>>
+        +update(event)
+    }
+    class SseClientObserver {
+        <<ConcreteObserver>>
+        -int userId
+        -Response res
+        +update(event)
+    }
+    class ChatService {
+        <<Publisher>>
+        -ChatEvents events
+        +send(user, convId, text) int
+    }
+    class Browser {
+        EventSource /api/events
+    }
+    ChatEvents o--> "*" Observer : уведомляет
+    Observer <|.. ConsoleLogObserver
+    Observer <|.. SseClientObserver
+    ChatService --> ChatEvents : notify(message.created)
+    SseClientObserver ..> Browser : SSE-событие message
+    note for ChatEvents "Паттерн Observer (поведенческий).<br/>Новое сообщение → ChatService вызывает notify().<br/>Каждая открытая вкладка браузера = свой SseClientObserver<br/>(attach при подключении, detach при закрытии).<br/>Получатель видит сообщение мгновенно, без опроса сервера."

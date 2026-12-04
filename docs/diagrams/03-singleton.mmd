@@ -1,0 +1,32 @@
+classDiagram
+    class Database {
+        -Database instance$
+        -Pool pool
+        -Database(token, config)
+        +getInstance(config)$ Database
+        +query(text, params) List~Row~
+        +one(text, params) Row
+        +close()
+    }
+    class UserRepository {
+        -Database db
+    }
+    class CarRepository {
+        -Database db
+    }
+    class RefRepository {
+        -Database db
+    }
+    class FavoriteRepository {
+        -Database db
+    }
+    class ChatRepository {
+        -Database db
+    }
+    UserRepository --> Database : использует
+    CarRepository --> Database : использует
+    RefRepository --> Database : использует
+    FavoriteRepository --> Database : использует
+    ChatRepository --> Database : использует
+    Database --> Database : единственный экземпляр
+    note for Database "Паттерн Singleton (порождающий).<br/>Конструктор закрыт: new Database() бросает ошибку.<br/>Единственная точка доступа — getInstance().<br/>Все репозитории работают с одним пулом соединений."

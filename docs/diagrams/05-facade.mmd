@@ -1,0 +1,59 @@
+classDiagram
+    class Routes {
+        <<Client>>
+        обработчики маршрутов API
+    }
+    class AuthService {
+        <<Facade>>
+        +register(body) User
+        +login(body) User
+        +logout(token)
+        +authenticate(token) User
+        +updateProfile(user, body) User
+    }
+    class CarService {
+        <<Facade>>
+        +list(query, viewer) Page
+        +get(id, viewer) Car
+        +create(user, body) int
+        +update(user, id, body)
+        +setStatus(user, id, status)
+        +remove(user, id)
+        +mine(user) List
+        +favoritesList(user) List
+        +addFavorite(user, carId)
+        +removeFavorite(user, carId)
+        +facets() Facets
+    }
+    class ChatService {
+        <<Facade>>
+        +unread(user) int
+        +conversations(user) List
+        +start(user, carId, text) int
+        +thread(user, convId, after) Thread
+        +send(user, convId, text) int
+    }
+    class UserRepository
+    class CarRepository
+    class RefRepository
+    class FavoriteRepository
+    class ChatRepository
+    class CarQueryBuilder
+    class ChatEvents
+    class Validation {
+        validateCar()
+        str() int()
+    }
+    Routes --> AuthService
+    Routes --> CarService
+    Routes --> ChatService
+    AuthService --> UserRepository
+    AuthService ..> Validation
+    CarService --> CarRepository
+    CarService --> RefRepository
+    CarService --> FavoriteRepository
+    CarService --> CarQueryBuilder
+    CarService ..> Validation
+    ChatService --> ChatRepository
+    ChatService --> ChatEvents
+    note for CarService "Паттерн Facade (структурный).<br/>Один метод скрывает цепочку шагов:<br/>проверка данных → поиск/создание марки и модели →<br/>сопоставление со справочниками → сохранение → фото.<br/>Обработчик маршрута не знает ни про SQL, ни про хэширование."

@@ -1,0 +1,113 @@
+erDiagram
+    USERS ||--o{ SESSIONS : "имеет"
+    USERS ||--o{ CARS : "публикует"
+    USERS ||--o{ FAVORITES : "добавляет"
+    CARS  ||--o{ FAVORITES : "в избранном"
+    CARS  ||--o{ CAR_PHOTOS : "содержит"
+    USERS ||--o{ CONVERSATIONS : "покупатель"
+    USERS ||--o{ CONVERSATIONS : "продавец"
+    CARS  ||--o{ CONVERSATIONS : "по объявлению"
+    CONVERSATIONS ||--o{ MESSAGES : "содержит"
+    USERS ||--o{ MESSAGES : "отправляет"
+    BRANDS ||--o{ MODELS : "включает"
+    MODELS ||--o{ CARS : "модель"
+    CITIES ||--o{ CARS : "город"
+    BODY_TYPES    |o--o{ CARS : "кузов"
+    FUEL_TYPES    |o--o{ CARS : "топливо"
+    TRANSMISSIONS |o--o{ CARS : "КПП"
+    DRIVE_TYPES   |o--o{ CARS : "привод"
+    COLORS        |o--o{ CARS : "цвет"
+
+    USERS {
+        int id PK
+        varchar name
+        varchar email UK
+        varchar phone
+        char password_salt
+        char password_hash
+        timestamptz created_at
+    }
+    SESSIONS {
+        char token PK
+        int user_id FK
+        timestamptz created_at
+    }
+    CARS {
+        int id PK
+        int user_id FK
+        int model_id FK
+        int city_id FK
+        int body_type_id FK
+        int fuel_type_id FK
+        int transmission_id FK
+        int drive_type_id FK
+        int color_id FK
+        smallint year
+        bigint price
+        int mileage
+        varchar engine
+        text description
+        car_status status
+        int views
+        timestamptz created_at
+    }
+    CAR_PHOTOS {
+        int id PK
+        int car_id FK
+        varchar url
+        smallint position
+    }
+    FAVORITES {
+        int user_id PK
+        int car_id PK
+        timestamptz created_at
+    }
+    CONVERSATIONS {
+        int id PK
+        int car_id FK
+        int buyer_id FK
+        int seller_id FK
+        timestamptz created_at
+    }
+    MESSAGES {
+        int id PK
+        int conversation_id FK
+        int sender_id FK
+        varchar text
+        boolean is_read
+        timestamptz created_at
+    }
+    BRANDS {
+        int id PK
+        varchar name UK
+    }
+    MODELS {
+        int id PK
+        int brand_id FK
+        varchar name
+    }
+    CITIES {
+        int id PK
+        varchar name UK
+    }
+    BODY_TYPES {
+        int id PK
+        varchar name UK
+    }
+    FUEL_TYPES {
+        int id PK
+        varchar name UK
+    }
+    TRANSMISSIONS {
+        int id PK
+        varchar name UK
+    }
+    DRIVE_TYPES {
+        int id PK
+        varchar name UK
+    }
+    COLORS {
+        int id PK
+        varchar name UK
+        char hex UK
+    }

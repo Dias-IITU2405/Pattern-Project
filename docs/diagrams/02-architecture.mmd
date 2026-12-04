@@ -1,0 +1,52 @@
+flowchart TB
+    subgraph CLIENT["Браузер (public/app.js — SPA)"]
+        UI["Экраны: каталог, объявление, чат, избранное"]
+        FAC["api() — фасад над fetch"]
+        ES["EventSource — подписка на события"]
+    end
+
+    subgraph SERVER["Сервер Node.js"]
+        ROUTER["Router<br/>таблица маршрутов"]
+        DECO["Decorators<br/>withAuth · withJson · withRateLimit · withSameOrigin"]
+        subgraph SVC["Сервисы (Facade)"]
+            AUTH["AuthService"]
+            CARS["CarService"]
+            CHAT["ChatService"]
+        end
+        BUILDER["CarQueryBuilder<br/>(Builder)"]
+        STRAT["SortStrategy<br/>(Strategy)"]
+        subgraph REPO["Репозитории"]
+            UR["UserRepository"]
+            CR["CarRepository"]
+            RR["RefRepository"]
+            FR["FavoriteRepository"]
+            CHR["ChatRepository"]
+        end
+        DB["Database<br/>(Singleton, пул соединений)"]
+        EV["ChatEvents (Subject)<br/>+ Observers: ConsoleLog, SseClient"]
+    end
+
+    PG[("PostgreSQL<br/>БД automarket")]
+
+    UI --> FAC
+    FAC -->|"REST / JSON"| ROUTER
+    ROUTER --> DECO
+    DECO --> AUTH
+    DECO --> CARS
+    DECO --> CHAT
+    CARS --> BUILDER
+    BUILDER --> STRAT
+    AUTH --> UR
+    CARS --> CR
+    CARS --> RR
+    CARS --> FR
+    CHAT --> CHR
+    CHAT -->|"notify()"| EV
+    UR --> DB
+    CR --> DB
+    RR --> DB
+    FR --> DB
+    CHR --> DB
+    DB --> PG
+    EV -.->|"SSE: event message"| ES
+    ES --> UI

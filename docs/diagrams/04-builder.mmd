@@ -1,0 +1,42 @@
+classDiagram
+    class CarService {
+        +list(query, viewer) Page
+    }
+    class CarQueryBuilder {
+        -List where
+        -SortStrategy sort
+        -int limit
+        -int offset
+        -int viewerId
+        +onlyActive() CarQueryBuilder
+        +ownedBy(userId) CarQueryBuilder
+        +brand(v) CarQueryBuilder
+        +model(v) CarQueryBuilder
+        +city(v) CarQueryBuilder
+        +body(v) CarQueryBuilder
+        +fuel(v) CarQueryBuilder
+        +transmission(v) CarQueryBuilder
+        +drive(v) CarQueryBuilder
+        +text(v) CarQueryBuilder
+        +priceBetween(from, to) CarQueryBuilder
+        +yearBetween(from, to) CarQueryBuilder
+        +mileageTo(v) CarQueryBuilder
+        +sortBy(strategy) CarQueryBuilder
+        +page(page, perPage) CarQueryBuilder
+        +forViewer(userId) CarQueryBuilder
+        +build() BuiltQuery
+    }
+    class BuiltQuery {
+        +String dataSql
+        +List dataParams
+        +String countSql
+        +List countParams
+    }
+    class CarRepository {
+        +search(built) Result
+    }
+    CarService ..> CarQueryBuilder : «Director» собирает по шагам
+    CarQueryBuilder ..> BuiltQuery : «Product» создаёт
+    CarService --> CarRepository : передаёт BuiltQuery
+    CarRepository ..> BuiltQuery : выполняет SQL
+    note for CarQueryBuilder "Паттерн Builder (порождающий).<br/>Цепочка вызовов собирает параметризованный SQL<br/>из необязательных фильтров; значения идут<br/>параметрами $1, $2... (защита от SQL-инъекций)."

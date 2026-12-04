@@ -1,0 +1,44 @@
+classDiagram
+    class Handler {
+        <<interface>>
+        +handle(ctx) Reply
+    }
+    class RouteHandler {
+        <<ConcreteComponent>>
+        createCar, sendMessage, login ...
+        +handle(ctx) Reply
+    }
+    class HandlerDecorator {
+        <<Decorator>>
+        -Handler wrapped
+        +handle(ctx) Reply
+    }
+    class withRateLimit {
+        <<ConcreteDecorator>>
+        -name, max, windowMs
+        +handle(ctx) Reply
+    }
+    class withAuth {
+        <<ConcreteDecorator>>
+        +handle(ctx) Reply
+    }
+    class withJson {
+        <<ConcreteDecorator>>
+        +handle(ctx) Reply
+    }
+    class withSameOrigin {
+        <<ConcreteDecorator>>
+        +handle(ctx) Reply
+    }
+    class decorate {
+        decorate(handler, ...decorators) Handler
+    }
+    Handler <|.. RouteHandler
+    Handler <|.. HandlerDecorator
+    HandlerDecorator <|-- withRateLimit
+    HandlerDecorator <|-- withAuth
+    HandlerDecorator <|-- withJson
+    HandlerDecorator <|-- withSameOrigin
+    HandlerDecorator o--> Handler : оборачивает
+    decorate ..> HandlerDecorator : применяет по цепочке
+    note for HandlerDecorator "Паттерн Decorator (структурный).<br/>Каждая обёртка принимает обработчик и возвращает новый<br/>с тем же интерфейсом, добавив поведение до/после вызова.<br/>Пример: decorate(createCar, withAuth, withJson)<br/>выполнит: withAuth → withJson → createCar.<br/>В коде обёртки — функции высшего порядка."

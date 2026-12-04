@@ -1,0 +1,14 @@
+{
+  "name": "automarket-kz",
+  "version": "2.0.0",
+  "description": "Сайт объявлений о продаже автомобилей (Node.js + PostgreSQL, паттерны проектирования)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js"
+  },
+  "engines": { "node": ">=22.9" },
+  "dependencies": {
+    "pg": "^8.11.0"
+  },
+  "license": "MIT"
+}
